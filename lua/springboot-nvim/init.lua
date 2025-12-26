@@ -3,13 +3,16 @@ local springboot_nvim_ui = require("springboot-nvim.ui.springboot_nvim_ui")
 require("create_springboot_project")
 
 local lspconfig = require("lspconfig")
-local jdtls = require("jdtls")
 
 local on_compile_result = nil
 
 local function incremental_compile()
-	jdtls.compile("incremental", on_compile_result)
-end
+	-- Try nvim-jdtls
+	local jdtls_ok, jdtls = pcall(require, "jdtls")
+	if jdtls_ok and jdtls.compile then
+		jdtls.compile("incremental", on_compile_result)
+		return
+	end
 
 local function is_plugin_installed(plugin)
 	local status, _ = pcall(require, plugin)

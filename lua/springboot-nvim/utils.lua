@@ -98,6 +98,21 @@ local function generate_java_file(buf, type, package_buf, class_buf)
     else
         print("Please specify a class name to continue")
     end
+local function nvim_java_incremental_build()
+	local runner = require("async.runner")
+
+	runner(function()
+			local lsp_utils = require("java-core.utils.lsp")
+			local JdtlsClient = require("java-core.ls.clients.jdtls-client")
+			local client = JdtlsClient(lsp_utils.get_jdtls())
+
+			local status = client:java_build_workspace(false, 0)
+			vim.notify(status == 1 and "Build OK" or "Build failed", vim.log.levels.INFO)
+		end)
+		.catch(function(err)
+			vim.notify("Build error: " .. tostring(err), vim.log.levels.ERROR)
+		end)
+		.run()
 end
 
 return {
