@@ -4,7 +4,7 @@ local function safe_request(url)
 	end)
 
 	if not status then
-		vim.api.nvim_err_writeln("Error making request to " .. url .. ": " .. request)
+		vim.api.nvim_echo("Error making request to " .. url .. ": " .. request, true, { err = true })
 		return nil
 	end
 
@@ -15,7 +15,7 @@ local function safe_json_decode(data)
 	local status, decoded = pcall(vim.fn.json_decode, data)
 
 	if not status then
-		vim.api.nvim_err_writeln("Error decoding JSON: " .. decoded)
+		vim.api.nvim_echo("Error decoding JSON: " .. decoded, true, { err = true })
 		return nil
 	end
 
@@ -101,7 +101,8 @@ local function get_boot_version(data_available)
 	local version_available = list_to_string(data_available, false)
 	local options_err = list_to_string(data_available, true)
 
-	local boot_version = vim.fn.input("Enter Spring Boot Version (" .. version_available .. "): ", data_available[#data_available])
+	local boot_version =
+		vim.fn.input("Enter Spring Boot Version (" .. version_available .. "): ", data_available[#data_available])
 	if not contains(data_available, boot_version) then
 		print("Invalid Spring Boot version. Please enter a valid version " .. options_err .. ".")
 		return ""
@@ -134,14 +135,14 @@ local function springboot_new_project()
 	local request = safe_request("https://start.spring.io/metadata/client")
 
 	if not request then
-		vim.api.nvim_err_writeln("Failed to make a request to the URL.")
+		vim.api.nvim_echo({ "Failed to make a request to the URL." }, true, { err = true })
 		return false
 	end
 
 	local springboot_data = safe_json_decode(request.stdout)
 
 	if not springboot_data then
-		vim.api.nvim_err_writeln("Failed to decode JSON from the request.")
+		vim.api.nvim_echo({ "Failed to decode JSON from the request." }, true, { err = true })
 		return false
 	end
 	local build_types = { "maven", "gradle" }
@@ -196,7 +197,7 @@ local function springboot_new_project()
 
 	local output = vim.fn.system(command)
 	if vim.v.shell_error ~= 0 then
-		print("Erro ao executar: " .. output)
+		print("Error while executing: " .. output)
 	else
 		print(output)
 		vim.fn.chdir(name)
